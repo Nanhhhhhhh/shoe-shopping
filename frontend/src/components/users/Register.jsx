@@ -16,7 +16,7 @@ const Register = () => {
         const {name, birthday, email, password} = data.current;
         if(name && birthday && email && password) {
             try{
-                const res = await axios.post('http://localhost:8000/api/users/register', data.current)
+                const res = await axios.post('http://localhost:8080/api/users/register', data.current)
                 if(res.data.exists){
                     setError('this email already exists in other account');
                 }else{
@@ -24,7 +24,14 @@ const Register = () => {
                     navigate('/');
                 }
             }catch(e) {
-                console.log(e.message);
+                console.error("Registration error:", e);
+                if (e.response) {
+                    console.error("Response data:", e.response.data);
+                    console.error("Response status:", e.response.status);
+                    setError(e.response.data.message || 'Registration failed');
+                } else {
+                    setError(e.message);
+                }
             }
         }else{
             setError('all fields are required');

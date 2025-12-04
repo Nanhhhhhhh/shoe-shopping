@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import Cookies from "js-cookie";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 const Login = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
     const isAuthenticated = useSelector(store => store.isAuthenticated)
     const checkIsAuthenticated = () => {
         if(isAuthenticated === true) {
@@ -18,33 +19,36 @@ const Login = () => {
     })
 
     const [error, setError] = useState('');
-    const data = useRef({email:'', password:''});
+    const [formData, setFormData] = useState({email:'', password:''});
 
-    const handleInput = (input) => {
-        data.current[input.name] = input.value;
+    const handleInput = (e) => {
+        setFormData({...formData, [e.target.name]: e.target.value});
     }
 
     const handleLogin = async (event) => {
-        event.preventDefault();
+        if(event) event.preventDefault();
         try{
-            const res = await axios.post('http://localhost:8000/api/users/login', data.current)
+            const res = await axios.post('http://localhost:8080/api/users/login', formData)
             const {token, user, success, savedShoes} = res.data;
             if(success){
                 dispatch( {type:'setIsAuthenticated', payload:{case: true}} )
                 
                 const user1 = JSON.stringify(user);
-                window.localStorage.user = user1;
+                window.localStorage.setItem('user', user1);
                 dispatch( {type:'setUser', payload:{user}} );
 
                 dispatch({type:'setSavedShoes', payload:{data:savedShoes}})
-                Cookies.set('token', token , {expires: 10, sameSite: 'none', secure: true });
-                navigate('/');
+                Cookies.set('token', token , {expires: 10, path: '/' });
+                window.localStorage.setItem('token', token);
+                
+                const from = location.state?.from || '/';
+                navigate(from);
             }else{
                 setError('this account is blocked, you cannot acccess this account');
             }
         }catch(e){
             setError('the combination of email and password is invalid')
-            console.log(e.message);
+            console.log('Login error', e.message);
         }
     }
 
@@ -56,12 +60,12 @@ const Login = () => {
                 <p className="fs-5 py-2 px-3">Welcome to Bettershoe Login to continue !</p>
                 <div className="my-1 py-2 px-3">
                     <label>Email</label>
-                    <input onChange={(e)=>handleInput(e.target)} type="email" name="email" className="email form-control px-3 col-12 att" />
+                    <input onChange={handleInput} value={formData.email} type="email" name="email" className="email form-control px-3 col-12 att" />
                 </div>
                 
                 <div style={{position: 'relative'}} className="my-1 py-2 px-3">
                     <label>Password</label>
-                    <input onChange={(e)=>handleInput(e.target)} type="password" name="password" className="password att form-control ps-3 pe-5 col-12" />
+                    <input onChange={handleInput} value={formData.password} type="password" name="password" className="password att form-control ps-3 pe-5 col-12" />
                     {/* <i onclick="changevisiblity(this)" className="show-pass px-3 fa-solid fa-eye-slash"></i> */}
                 </div>
     

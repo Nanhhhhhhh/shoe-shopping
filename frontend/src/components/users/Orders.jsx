@@ -5,12 +5,15 @@ import Spinner from "../../partials/Spinner";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
+import Cookies from "js-cookie";
+
 const Orders = () => {
     const isAuthenticated = useSelector(store => store.isAuthenticated);
     const user = useSelector(store => store.user);
     const navigate = useNavigate();
     const checkIsAuthenticated = () => {
-        if(!isAuthenticated){
+        const token = Cookies.get('token');
+        if(!isAuthenticated && !token){
             navigate('/users/login')
         }
     }
@@ -18,12 +21,20 @@ const Orders = () => {
     const [carts, setCarts] = useState(null);
     useEffect(()=>{
         checkIsAuthenticated();
+        if(!user) return;
+
+        const token = Cookies.get('token');
+        if(!token) return;
 
         // carts
-        axios.get(`http://localhost:8000/api/users/carts/${user.id}`)
+        axios.get(`http://localhost:8080/api/carts/user/${user.id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
         .then(res => setCarts(res.data))
         .catch(err => console.error(err))
-    }, [])
+    }, [user, checkIsAuthenticated])
 
     return(
         <div className="content">

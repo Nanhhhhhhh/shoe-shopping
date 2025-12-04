@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import DashboardLeftSide from "./DashboardLeftSide";
 import axios from "axios";
 import Spinner from "../../partials/Spinner";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import Cookies from "js-cookie";
 
 const DashboardUsers = () => {
     const [users, setUsers] = useState(null);
@@ -18,7 +19,7 @@ const DashboardUsers = () => {
         const confirmblock = window.confirm('Are you sure you want to block this account?');
         if(confirmblock){
             try{
-                const res = await axios.put(`http://localhost:8000/api/users/block/${user_id}`);
+                const res = await axios.put(`http://localhost:8080/api/users/block/${user_id}`);
                 if(res.data.success){
                     setUsers(res.data.users);
                 }
@@ -32,10 +33,16 @@ const DashboardUsers = () => {
         checkIsAuthenticated();
 
         // users
-        axios.get('http://localhost:8000/api/users')
+        // users
+        const token = Cookies.get('token') || window.localStorage.getItem('token');
+        axios.get('http://localhost:8080/api/users', {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
         .then(res => setUsers(res.data))
         .catch(err => console.error(err))
-    }, [])
+    }, [checkIsAuthenticated])
 
     return(
         <div className="content dashboardUsers">

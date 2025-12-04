@@ -11,7 +11,7 @@ const ShowShoe = () => {
 
     useEffect(()=>{
         // shoe
-        axios.get(`http://localhost:8000/api/shoes/show/${id}`)
+        axios.get(`http://localhost:8080/api/shoes/show/${id}`)
         .then(res => setShoe(res.data))
         .catch(err => console.error(err))
     }, [id])

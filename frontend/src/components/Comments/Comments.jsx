@@ -7,7 +7,7 @@ const Comments = ({id}) => {
     const [comments, setComments] = useState(null);
 
     const updateComments = () => {
-        axios.get(`http://localhost:8000/api/comments/${id}`)
+        axios.get(`http://localhost:8080/api/comments/${id}`)
         .then(res => setComments(res.data) )
         .catch(err => console.log(err.message) );
     }

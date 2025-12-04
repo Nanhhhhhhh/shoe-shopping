@@ -11,7 +11,7 @@ const Gender = () => {
 
     useEffect(()=>{
         // shoes
-        axios.get(`http://localhost:8000/api/genders/${title}`)
+        axios.get(`http://localhost:8080/api/genders/${title}`)
         .then(res => setData(res.data))
         .catch(err => console.error(err))
     }, [title]);

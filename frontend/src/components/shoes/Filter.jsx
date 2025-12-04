@@ -11,7 +11,7 @@ const Filter = () => {
 
     useEffect(()=>{
         // shoes
-        axios.get(`http://localhost:8000/api/shoes/search/${text}`)
+        axios.get(`http://localhost:8080/api/shoes/search/${text}`)
         .then(res => setData(res.data) )
         .catch(err => console.error(err))
     }, [text]);

@@ -11,9 +11,11 @@ import ShowShoe from "./components/shoes/ShowShoe";
 import Cart from "./components/Carts/Cart";
 import Login from "./components/users/Login";
 import Register from "./components/users/Register";
+import OrderSuccess from "./components/Carts/OrderSuccess";
 import Dashboard from "./components/admins/Dashboard";
 import DashboardUsers from "./components/admins/DashboardUsers";
 import DashboardSheos from "./components/admins/DashboardSheos";
+import DashboardOrders from "./components/admins/DashboardOrders";
 import SavedShoes from "./components/savedShoes/SavedShoes";
 import Account from "./components/users/Account";
 import Orders from "./components/users/Orders";
@@ -25,6 +27,7 @@ const MyRouter = () => {
             <Header />
                 <Routes>
                     <Route path="/" element={<Home />}/>
+                    <Route path="/order-success" element={<OrderSuccess />} />
                     <Route path="/brands/:title" element={<Brand />}/>
                     <Route path="/genders/:title" element={<Gender />}/>
                     <Route path="/categories/:title" element={<Category />}/>
@@ -38,6 +41,7 @@ const MyRouter = () => {
                     <Route path="/admins/dashboard" element={<Dashboard />}/>
                     <Route path="/admins/dashboard/users" element={<DashboardUsers />}/>
                     <Route path="/admins/dashboard/shoes" element={<DashboardSheos />}/>
+                    <Route path="/admins/dashboard/orders" element={<DashboardOrders />}/>
 
                     <Route path="/savedShoes" element={<SavedShoes />}/>
 

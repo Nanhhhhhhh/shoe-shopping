@@ -8,6 +8,7 @@ const DashboardLeftSide = () => {
                 <nav>
                     <NavLink className='my-2' to="/admins/dashboard/users">Users</NavLink>
                     <NavLink className='my-2' to="/admins/dashboard/shoes">Shoes</NavLink>
+                    <NavLink className='my-2' to="/admins/dashboard/orders">Orders</NavLink>
                 </nav>
             </div>
         </div>

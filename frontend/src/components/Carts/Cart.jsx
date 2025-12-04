@@ -2,7 +2,7 @@ import React, {useEffect, useRef } from "react";
 import ShoesInCart from "./ShoesInCart";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import Cookies from "js-cookie";
 
 const Cart = () => {
     const dispatch = useDispatch();
@@ -29,17 +29,65 @@ const Cart = () => {
             if (paymentMethod && fullname && adresse && phone) {
                 if(shoesCart.length > 0){
                     try{
+                        const token = window.localStorage.getItem('token') || Cookies.get('token');
+                        
+                        if (!token) {
+                            alert('Please login to place an order.');
+                            navigate('/users/login', { state: { from: '/cart' } });
+                            return;
+                        }
+
+                        if (!user || !user.id) {
+                            alert('User not authenticated or invalid user data.');
+                            navigate('/users/login', { state: { from: '/cart' } });
+                            return;
+                        }
+
                         const data = {
-                            cart : {...cart.current, total , user_id : user.id},
-                            cart_det : shoesCart
+                            ...cart.current, 
+                            total, 
+                            user_id : user.id,
+                            cart_items: shoesCart
                         }
-                        const res = await axios.post('http://localhost:8000/api/carts/store' , data);
-                        if(res.data.success){
+
+                        console.log('Token being sent:', token);
+                        console.log('Data being sent:', JSON.stringify(data)); // Stringify to see all fields
+
+                        const res = await fetch('http://localhost:8080/api/carts/store', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(data)
+                        });
+
+                        if(res.status === 200){
                             dispatch( {type:'setShoesCart', payload:{data:[]}} );
-                            alert('order completed successfully');
+                            navigate('/order-success');
+                        } else if (res.status === 401) {
+                            console.error('Authentication failed (401). Token might be expired.');
+                            alert('Session expired. Please login again.');
+                            window.localStorage.removeItem('token');
+                            window.localStorage.removeItem('user');
+                            Cookies.remove('token');
+                            dispatch({type: 'setIsAuthenticated', payload: {case: false}});
+                            navigate('/users/login', { state: { from: '/cart' } });
+                        } else {
+                            const contentType = res.headers.get("content-type");
+                            let errorMessage = 'Unknown error';
+                            if (contentType && contentType.indexOf("application/json") !== -1) {
+                                const errorData = await res.json();
+                                errorMessage = errorData.message || errorMessage;
+                            } else {
+                                errorMessage = await res.text();
+                            }
+                            console.error('Order failed status:', res.status, 'Message:', errorMessage);
+                            alert('Order failed: ' + errorMessage);
                         }
-                    }catch(err){
-                        console.log(err.message);
+                    }catch(error){
+                        console.error("Order error:", error);
+                        alert('Order error: ' + error.message);
                     }
                 }else{
                     alert('the cart is empty');
@@ -69,7 +117,7 @@ const Cart = () => {
                     <div className="right p-4">
                         <h4 className='my-3 ps-2'>Order Summary</h4>
                         <hr className='my-3' />
-                        <form onSubmit={(event)=>handleCart(event)} method="post">
+                        <div className="form-container">
                             <p className='m-0'>Payment method</p>
                             <select onChange={(event)=>handleInput(event.target)} name="paymentMethod" className="form-select">
                                 <option value='cash on delivery' className="text-capitalize">cash on delivery</option>
@@ -82,8 +130,8 @@ const Cart = () => {
                             <p className='m-0 mt-2'>Phone Number</p>
                             <input onChange={(event)=>handleInput(event.target)} name='phone' type='tel' className='form-control' placeholder='+212-6..' />
                             <p className='my-4 fw-semibold'>Total : {total} DH</p>
-                            <input type='submit' value='Order'/>
-                        </form>
+                            <button className="btn btn-primary" onClick={handleCart}>Order</button>
+                        </div>
                     </div>
                 </div>
         </div>

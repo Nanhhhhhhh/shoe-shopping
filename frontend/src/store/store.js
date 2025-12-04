@@ -1,37 +1,50 @@
 import React from "react";
 import {legacy_createStore} from "redux";
 
+const userFromStorage = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
+const cartFromStorage = localStorage.getItem('shoesCart') ? JSON.parse(localStorage.getItem('shoesCart')) : [];
+
 const init_State = {
-    isAuthenticated : false,
+    isAuthenticated : !!userFromStorage,
     brands : null,
+    categories: null,
     shoes : null,
-    shoesCart : [],
+    shoesCart : cartFromStorage,
     total : 0,
-    user : null,
+    user : userFromStorage,
     savedShoes : []
 }
 
 const reducer = (state = init_State, action) => {
     switch (action.type) {
         case 'setIsAuthenticated' :
+            localStorage.setItem('isAuthenticated', action.payload.case);
             return {...state, isAuthenticated : action.payload.case}
 
         case 'logout' :
-            return {...state, isAuthenticated :false , user :null, savedShoes :[]}
+            localStorage.removeItem('shoesCart');
+            localStorage.removeItem('user');
+            localStorage.removeItem('isAuthenticated');
+            return {...state, isAuthenticated :false , user :null, savedShoes :[], shoesCart: []}
 
         case 'setSavedShoes' :
             return {...state, savedShoes : action.payload.data}
 
         case 'setUser' :
+            localStorage.setItem('user', JSON.stringify(action.payload.user));
             return {...state, user : action.payload.user}
 
         case 'setBrands' :
             return {...state, brands : action.payload.brands};
 
+        case 'setCategories' :
+            return {...state, categories : action.payload.categories};
+
         case 'setShoes' :
             return {...state, shoes : action.payload.shoes};
 
         case 'setShoesCart' :
+            localStorage.setItem('shoesCart', JSON.stringify(action.payload.data));
             return {...state, shoesCart : action.payload.data};
 
         case 'setTotal' :
@@ -46,7 +59,9 @@ const reducer = (state = init_State, action) => {
                 shoe1.quantity = 1;
                 shoe1.total = shoe1.price;
                 alert('Shoe successfully added ✅');
-                return {...state, shoesCart : [...state.shoesCart, shoe1] }
+                const newCart = [...state.shoesCart, shoe1];
+                localStorage.setItem('shoesCart', JSON.stringify(newCart));
+                return {...state, shoesCart : newCart }
             }else{
                 alert('Shoe already exists !!');
                 return state
@@ -54,6 +69,7 @@ const reducer = (state = init_State, action) => {
 
         case 'deleteShoeFromCart' :
             const T = state.shoesCart.filter( e => e.id !== action.payload.id);
+            localStorage.setItem('shoesCart', JSON.stringify(T));
             return {...state, shoesCart : T};
 
         case 'increment' :
@@ -65,6 +81,7 @@ const reducer = (state = init_State, action) => {
                     e.total = e.price * e.quantity
                 }
             });
+            localStorage.setItem('shoesCart', JSON.stringify([...T2]));
             return {...state, shoesCart : [...T2] };
             
         case 'decrement' :
@@ -76,6 +93,7 @@ const reducer = (state = init_State, action) => {
                     e.total = e.price * e.quantity
                 }
             });
+            localStorage.setItem('shoesCart', JSON.stringify([...T3]));
             return {...state, shoesCart : [...T3] };
 
         default :

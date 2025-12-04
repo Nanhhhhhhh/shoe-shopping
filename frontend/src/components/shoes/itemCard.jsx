@@ -15,7 +15,7 @@ const ItemCard = ({shoe}) => {
         if(isAuthenticated){
             if(!isSaved){
                 try{
-                    const res = await axios.post('http://localhost:8000/api/savedShoes/store', {user_id: user.id, shoe_id: shoe.id})
+                    const res = await axios.post('http://localhost:8080/api/savedShoes/store', {user_id: user.id, shoe_id: shoe.id})
                     if(res.data.success){
                         setIsSaved(true);
                         dispatch( {type:'setSavedShoes', payload:{data:res.data.savedShoes}} )
@@ -25,7 +25,7 @@ const ItemCard = ({shoe}) => {
                 }
             }else{
                 try{
-                    const res = await axios.delete(`http://localhost:8000/api/savedShoes/destroy/${shoe.id}/${user.id}`)
+                    const res = await axios.delete(`http://localhost:8080/api/savedShoes/destroy/${shoe.id}/${user.id}`)
                     if(res.data.success){
                         setIsSaved(false);
                         dispatch( {type:'setSavedShoes', payload:{data:res.data.savedShoes}} )

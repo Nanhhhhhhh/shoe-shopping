@@ -11,7 +11,7 @@ const Category = () => {
 
     useEffect(()=>{
         // shoes
-        axios.get(`http://localhost:8000/api/categories/${title}`)
+        axios.get(`http://localhost:8080/api/categories/${title}`)
         .then(res => setData(res.data))
         .catch(err => console.error(err))
     }, [title]);

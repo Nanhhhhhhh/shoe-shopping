@@ -16,7 +16,7 @@ const Home = () => {
                 ?   <Spinner />
                 :   brands.map( brand =>
                     <Fragment key={brand.id}>
-                        <ShoeBg bg={`bg/${brand.title}.jpg`}/>
+                        <ShoeBg bg={`bg/${brand.title.toLowerCase()}.jpg`}/>
                         <ItemsCard shoes={data} brand={brand.title} state='home'/>
                     </Fragment>
                 )

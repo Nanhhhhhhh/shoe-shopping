@@ -21,7 +21,7 @@ const AddComment = ({id, updateComments, setComments}) => {
                     shoe_id: id,
                     user_id: user.id
                 }
-                axios.post('http://localhost:8000/api/comments/store', data)
+                axios.post('http://localhost:8080/api/comments/store', data)
                 .then(res => {
                     if(res.data.success){
                         event.target.value = '';

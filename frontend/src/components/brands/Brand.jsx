@@ -12,7 +12,7 @@ const Brand = () => {
 
     useEffect(()=>{
         // shoes
-        axios.get(`http://localhost:8000/api/brands/${title}`)
+        axios.get(`http://localhost:8080/api/brands/${title}`)
         .then(res => setData(res.data))
         .catch(err => console.error(err))
     }, [title]);

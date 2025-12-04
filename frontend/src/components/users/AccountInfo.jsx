@@ -23,7 +23,7 @@ const AccountInfo = () => {
     const changeName = async () => {
         if(name.current){
             try{
-                const res = await axios.put(`http://localhost:8000/api/users/update/${user.id}/${name.current}`);
+                const res = await axios.put(`http://localhost:8080/api/users/update/${user.id}/${name.current}`);
                 if(res.data.success){
                     const user1 = JSON.stringify(res.data.user);
                     window.localStorage.user = user1;
